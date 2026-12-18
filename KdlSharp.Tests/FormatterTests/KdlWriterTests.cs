@@ -67,6 +67,19 @@ public class KdlWriterTests
     }
 
     [Fact]
+    public void WriteNode_LargeUInt64Argument_RoundTripsExactly()
+    {
+        var doc = new KdlDocument();
+        doc.Nodes.Add(new KdlNode("node").AddArgument(new KdlNumber(1234567890123456789UL)));
+
+        var output = doc.ToKdlString();
+
+        output.Should().Be("node 1.234567890123456789E+018\n");
+        KdlDocument.Parse(output).Nodes[0].Arguments[0].AsNumber()
+            .Should().Be(1234567890123456789UL);
+    }
+
+    [Fact]
     public void WriteValue_BooleanTrue_CorrectOutput()
     {
         using var stringWriter = new StringWriter();
