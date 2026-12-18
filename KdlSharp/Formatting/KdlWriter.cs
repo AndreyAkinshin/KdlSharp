@@ -10,6 +10,16 @@ namespace KdlSharp.Formatting;
 /// </summary>
 public sealed class KdlWriter : IDisposable
 {
+    /// <summary>
+    /// Scientific notation that preserves the maximum precision of a <see cref="decimal"/>.
+    /// </summary>
+    /// <remarks>
+    /// The 28 optional fraction digits cover all 29 significant digits a decimal can hold, so no
+    /// value is rounded (the standard "E" format keeps 7), and unused ones are dropped, so 1e15 is
+    /// written as 1E+015.
+    /// </remarks>
+    private const string scientificNotationFormat = "0.############################E+000";
+
     private readonly TextWriter writer;
     private readonly KdlFormatterSettings settings;
     private int indentLevel;
@@ -309,9 +319,7 @@ public sealed class KdlWriter : IDisposable
                 var abs = Math.Abs(num.Value);
                 if (abs != 0 && (abs < 0.0001m || abs >= 1e10m))
                 {
-                    // Use scientific notation
-                    var str = num.Value.ToString("E", CultureInfo.InvariantCulture);
-                    writer.Write(str);
+                    writer.Write(num.Value.ToString(scientificNotationFormat, CultureInfo.InvariantCulture));
                 }
                 else
                 {

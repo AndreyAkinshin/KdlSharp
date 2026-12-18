@@ -427,7 +427,7 @@ public class KdlFormatterTests
         var result = formatter.Serialize(doc);
 
         // Numbers >= 1e10 should use scientific notation
-        result.Should().Contain("E");
+        result.Should().Be("node 1E+015\n");
     }
 
     [Fact]
@@ -440,7 +440,26 @@ public class KdlFormatterTests
         var result = formatter.Serialize(doc);
 
         // Numbers < 0.0001 should use scientific notation
-        result.Should().Contain("E");
+        result.Should().Be("node 1E-005\n");
+    }
+
+    [Theory]
+    [InlineData("12345678901", "1.2345678901E+010")]
+    [InlineData("111111111111", "1.11111111111E+011")]
+    [InlineData("1234567890123456789", "1.234567890123456789E+018")]
+    [InlineData("79228162514264337593543950335", "7.9228162514264337593543950335E+028")]
+    [InlineData("0.0000123456789", "1.23456789E-005")]
+    [InlineData("-0.00001", "-1E-005")]
+    [InlineData("1.0", "1.0")]
+    public void RoundTrip_DecimalNumber_PreservesExactValue(string number, string expected)
+    {
+        var input = $"node {number}";
+
+        var output = KdlDocument.Parse(input).ToKdlString();
+
+        output.Should().Be($"node {expected}\n");
+        KdlDocument.Parse(output).Nodes[0].Arguments[0].AsNumber()
+            .Should().Be(decimal.Parse(number, System.Globalization.CultureInfo.InvariantCulture));
     }
 
     [Fact]
